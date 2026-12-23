@@ -2,11 +2,28 @@
 
 ![Status](https://img.shields.io/badge/Status-Research%20Prototype-blue) ![Python](https://img.shields.io/badge/Tech-Python-informational) ![Django](https://img.shields.io/badge/Tech-Django-informational) ![Machine Learning](https://img.shields.io/badge/Tech-Machine%20Learning-informational) ![scikit-learn](https://img.shields.io/badge/Tech-scikit-learn-informational)
 
-[Repository](https://github.com/Akshay-M-Gupta/-Food-Demand-Prediction-and-Waste-Management-) · [Issues](https://github.com/Akshay-M-Gupta/-Food-Demand-Prediction-and-Waste-Management-/issues) · [Developer](https://github.com/Akshay-M-Gupta)
+[Repository](https://github.com/Akshay-M-Gupta/-Food-Demand-Prediction-and-Waste-Management-) · [Live Demo](https://foodwise-demand-planner.onrender.com/) · [Issues](https://github.com/Akshay-M-Gupta/-Food-Demand-Prediction-and-Waste-Management-/issues) · [Developer](https://github.com/Akshay-M-Gupta)
 **FoodWise** — A research-oriented Django application for predicting daily canteen meal demand and evaluating surplus and shortages.
 
 **Developer:** Akshay Gupta  
 **Project type:** B.Tech Computer Engineering research prototype
+
+## Step-by-Step Walkthrough & Live Outputs
+
+### Step 1 — Canteen Operations Dashboard & Historical Chart
+Displays aggregate meal KPIs across 365 daily records (`62,201` meals prepared, `11,758` surplus meals, `18.9%` surplus rate, `2,505` unserved demand) and a 14-day demand vs. preparation chart.
+
+![FoodWise Operations Dashboard](docs/screenshots/01-dashboard.png)
+
+### Step 2 — Meal Demand Forecast Output
+Submitting a sample forecast (`2026-12-28`, `240` expected visitors, `Event: checked`) returns an estimated demand of **`234 meals`** using the selected Linear regression model.
+
+![FoodWise Meal Demand Forecast](docs/screenshots/02-forecast.png)
+
+### Step 3 — Chronological Model Evaluation Comparison
+Compares Historical mean, Linear regression (`Test MAE: 9.99`, `RMSE: 12.91`, `R²: 0.935`), and Random forest across chronological train/validation/test splits.
+
+![FoodWise Model Evaluation Table](docs/screenshots/03-evaluation.png)
 
 ## Problem statement
 
