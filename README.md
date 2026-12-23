@@ -189,5 +189,5 @@ render.yaml                Deployment configuration
 
 ## Developer
 
-Akshay Gupta — B.Tech Computer Engineering student.  
+Akshay Gupta — B.Tech Computer Engineering Developer.  
 GitHub: https://github.com/Akshay-M-Gupta
