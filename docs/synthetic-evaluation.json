@@ -1,0 +1,43 @@
+{
+  "results": [
+    {
+      "name": "Historical mean",
+      "validation_mae": 41.66,
+      "mae": 39.41,
+      "rmse": 50.76,
+      "r2": -0.0,
+      "surplus": 1441,
+      "shortage": 1436
+    },
+    {
+      "name": "Linear regression",
+      "validation_mae": 10.36,
+      "mae": 9.99,
+      "rmse": 12.91,
+      "r2": 0.935,
+      "surplus": 323,
+      "shortage": 406
+    },
+    {
+      "name": "Random forest",
+      "validation_mae": 11.1,
+      "mae": 10.55,
+      "rmse": 12.73,
+      "r2": 0.937,
+      "surplus": 389,
+      "shortage": 381
+    }
+  ],
+  "winner": "Linear regression",
+  "train": 219,
+  "validation": 73,
+  "test": 73,
+  "test_start": "2025-10-20",
+  "historical": {
+    "mae": 37.71,
+    "rmse": 50.93,
+    "r2": -0.006,
+    "surplus": 2370,
+    "shortage": 383
+  }
+}

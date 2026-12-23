@@ -1,0 +1,60 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoodWise | Canteen demand planner</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link rel="stylesheet" href="{% static 'planner/style.css' %}">
+</head>
+<body>
+<header class="topbar"><div class="shell nav"><a href="{% url 'dashboard' %}" class="brand">Food<span>Wise</span></a><nav><a href="#forecast">Forecast</a><a href="#research">Research</a><a href="#data">Data</a></nav></div></header>
+<main class="shell">
+<section class="hero">
+<div><p class="eyebrow">CANTEEN OPERATIONS</p><h1>Plan smarter.<br>Waste less.</h1><p>Forecast meal demand and evaluate preparation decisions using historical records.</p></div>
+<div class="source"><strong>{{ source }}</strong><br>{{ count }} daily records · through {{ latest_date }}<br><small>Sample metrics do not establish real-world waste reduction.</small></div>
+</section>
+<section class="metrics" aria-label="Historical operations">
+<div class="panel stat"><span>Meals prepared</span><strong>{{ prepared }}</strong><small>All recorded days</small></div>
+<div class="panel stat"><span>Surplus meals</span><strong>{{ waste }}</strong><small>Prepared minus served</small></div>
+<div class="panel stat"><span>Surplus rate</span><strong>{{ waste_rate|floatformat:1 }}%</strong><small>Share of prepared meals</small></div>
+<div class="panel stat"><span>Unserved demand</span><strong>{{ shortage }}</strong><small>Recorded unmet requests</small></div>
+</section>
+<div class="split">
+<section class="panel">
+<h2>Recent demand vs preparation</h2><p class="muted">Last 14 recorded operating days · meals</p>
+<div class="legend"><span class="key demand"></span>Demand <span class="key prepared"></span>Prepared</div>
+<div class="plot" role="img" aria-label="Bar chart showing demand and preparation for the last 14 dates">
+{% for day in chart %}
+<div class="bar-group"><div class="bars"><div class="bar demand" style="height:{{ day.demand|floatformat:2 }}%" title="Demand: {{ day.demand_count }}"></div><div class="bar prepared" style="height:{{ day.prepared|floatformat:2 }}%" title="Prepared: {{ day.prepared_count }}"></div></div><small>{{ day.date }}</small></div>
+{% endfor %}
+</div>
+<details><summary>View chart data</summary><table class="table table-sm"><thead><tr><th>Date</th><th>Demand</th><th>Prepared</th></tr></thead><tbody>{% for day in chart %}<tr><td>{{ day.date }}</td><td>{{ day.demand_count }}</td><td>{{ day.prepared_count }}</td></tr>{% endfor %}</tbody></table></details>
+</section>
+<section id="forecast" class="panel">
+<h2>Meal demand forecast</h2><p class="muted">Enter information available before cooking.</p>
+<form method="post" action="{% url 'forecast' %}">{% csrf_token %}
+{{ forecast_form.as_p }}
+<button class="btn btn-success action" type="submit">Generate forecast</button>
+</form>
+{% if forecast_result %}<div class="result" role="status"><span>Estimated demand · {{ forecast_result.date }}</span><strong>{{ forecast_result.quantity }} meals</strong><small>{{ forecast_result.model }} · point estimate, not a guarantee</small></div>{% endif %}
+<p class="muted small mt-3">The estimate is not a food safety decision or a guarantee of demand. Staff can adjust preparation based on local conditions.</p>
+</section>
+</div>
+<section id="research" class="panel section">
+<div class="section-head"><div><h2>Research evaluation</h2><p class="muted">Chronological split · {{ report.train }} training / {{ report.validation }} validation / {{ report.test }} test days</p></div><span class="winner">Selected: {{ report.winner }}</span></div>
+<p>Model selection uses validation MAE only. The untouched test period begins on {{ report.test_start }}.</p>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Model</th><th>Validation MAE</th><th>Test MAE</th><th>RMSE</th><th>R²</th><th>Sim. surplus</th><th>Sim. shortage</th></tr></thead><tbody>
+{% for row in report.results %}<tr {% if row.name == report.winner %}class="selected"{% endif %}><th>{{ row.name }}</th><td>{{ row.validation_mae }}</td><td>{{ row.mae }}</td><td>{{ row.rmse }}</td><td>{{ row.r2|default_if_none:"N/A" }}</td><td>{{ row.surplus }}</td><td>{{ row.shortage }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Lower MAE/RMSE is better; R² may be negative. Simulations use rounded predictions as preparation quantities. Recorded preparation over the same test dates: {{ report.historical.surplus }} surplus and {{ report.historical.shortage }} unmet meals. Counterfactual quantities are not observed operational outcomes.</p>
+</section>
+<section id="data" class="panel section"><div class="section-head"><div><h2>Manage historical data</h2><p class="muted">Upload 60–1,500 unique daily records. UTF-8 CSV up to 1 MB. Use aggregate counts only; do not upload personal data.</p></div><a class="btn btn-outline-success" href="{% url 'sample' %}">Download sample CSV</a></div>
+<form method="post" enctype="multipart/form-data" action="{% url 'upload' %}">{% csrf_token %}{{ upload_form.as_p }}<button class="btn btn-success action">Validate &amp; analyze CSV</button></form>
+<form method="post" action="{% url 'reset' %}" class="mt-3">{% csrf_token %}<button class="btn btn-outline-secondary">Restore synthetic demo</button></form>
+<p class="muted small mt-3">Uploads are isolated in your browser's server-side session for up to 24 hours. The demo CSV is synthetic; uploaded records are not independently verified.</p>
+</section>
+<footer>FoodWise · Research prototype · Developer: Akshay Gupta</footer>
+</main>
+</body></html>

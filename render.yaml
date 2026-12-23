@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: foodwise-demand-planner
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && gunicorn foodwise.wsgi:application --workers 1 --threads 2 --timeout 60
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.16
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
