@@ -1,5 +1,8 @@
 # Food Demand Prediction and Waste Management System
 
+![Status](https://img.shields.io/badge/Status-Research%20Prototype-blue) ![Python](https://img.shields.io/badge/Tech-Python-informational) ![Django](https://img.shields.io/badge/Tech-Django-informational) ![Machine Learning](https://img.shields.io/badge/Tech-Machine%20Learning-informational) ![scikit-learn](https://img.shields.io/badge/Tech-scikit-learn-informational)
+
+[Repository](https://github.com/Akshay-M-Gupta/-Food-Demand-Prediction-and-Waste-Management-) · [Issues](https://github.com/Akshay-M-Gupta/-Food-Demand-Prediction-and-Waste-Management-/issues) · [Developer](https://github.com/Akshay-M-Gupta)
 **FoodWise** — A research-oriented Django application for predicting daily canteen meal demand and evaluating surplus and shortages.
 
 **Developer:** Akshay Gupta  
@@ -191,3 +194,13 @@ render.yaml                Deployment configuration
 
 Akshay Gupta — B.Tech Computer Engineering Developer.  
 GitHub: https://github.com/Akshay-M-Gupta
+
+## Research use cases and reproducibility
+
+FoodWise is a food demand forecasting and canteen waste management prototype for students exploring applied machine learning, sustainable food preparation and data-driven inventory planning. Its synthetic sample data is for demonstration, not evidence of real-world waste reduction.
+
+Start with the [sample dataset](data/), [research and evaluation artifacts](docs/) and [reproducibility scripts](scripts/). Follow the quick start and testing instructions above to reproduce the experiments.
+
+## Feedback
+
+[Report a reproducibility issue or suggest a research extension](https://github.com/Akshay-M-Gupta/-Food-Demand-Prediction-and-Waste-Management-/issues). Include the dataset schema, command, expected result and relevant error without uploading private data.
