@@ -1,7 +1,7 @@
 {
   "dataset": {
     "name": "Food Demand Forecasting (Meal Delivery Historical Orders)",
-    "source_url": "https://www.kaggle.com/datasets/ankitbansal06/food-demand-forecasting",
+    "source_url": "https://github.com/devarti19/Food-Demand-Forecasting",
     "license": "Open Database License (ODbL)",
     "original_records": 456548,
     "selected_records": 2030,

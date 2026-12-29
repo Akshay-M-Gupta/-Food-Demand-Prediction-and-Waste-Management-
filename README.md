@@ -1,7 +1,7 @@
 # FoodWise — Food Demand Prediction, Inventory & Waste Management
 
-**Live Application:** https://foodwise-demand-planner.onrender.com/  
-**GitHub Repository:** https://github.com/Akshay-M-Gupta/-Food-Demand-Prediction-and-Waste-Management-  
+**Live Application:** [https://foodwise-demand-planner.onrender.com/](https://foodwise-demand-planner.onrender.com/)  
+**GitHub Repository:** [Akshay-M-Gupta/FoodWise](https://github.com/Akshay-M-Gupta/-Food-Demand-Prediction-and-Waste-Management-)  
 **Development Level:** Research-Based Functional MVP  
 **Developer:** Akshay Gupta
 
@@ -25,7 +25,7 @@ FoodWise is a Django and scikit-learn operations platform combining **chronologi
 ---
 
 ## Dataset Source, License & Preprocessing
-- **Dataset:** Food Demand Forecasting (Meal Delivery Historical Orders) — [Kaggle](https://www.kaggle.com/datasets/ankitbansal06/food-demand-forecasting)
+- **Dataset:** Food Demand Forecasting (Meal Delivery Historical Orders) — [Analytics Vidhya / Genpact Dataset Mirror](https://github.com/devarti19/Food-Demand-Forecasting)
 - **License:** Open Database License (`ODbL`)
 - **Record Counts:** `456,548` original → `2,030` chronological records across `145` weeks (`1,218` train Weeks `1–87` / `406` validation Weeks `88–116` / `406` test Weeks `117–145`).
 - **Scope Honesty:** Represents historical meal order demand (`num_orders`), **not** measured kitchen plate waste. Because the training dataset does not include public holiday or weather labels, the ML forecaster does not claim holiday-trained features. Canteen waste and inventory records live in a separate demonstration operations database.
