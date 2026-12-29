@@ -1,0 +1,15 @@
+{% extends "planner/base.html" %}
+{% block title %}Edit Preparation Record | FoodWise{% endblock %}
+{% block content %}
+<section class="card auth-wrap">
+  <h1>Edit Operational Record ({{ record.record_date|date:"Y-m-d" }})</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="cta-row">
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+      <a class="btn btn-outline" href="{% url 'dashboard' %}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

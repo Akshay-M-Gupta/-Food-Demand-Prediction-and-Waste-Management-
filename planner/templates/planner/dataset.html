@@ -1,0 +1,71 @@
+{% extends "planner/base.html" %}
+{% block title %}Dataset Explorer | FoodWise{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Dataset Explorer — Food Demand Forecasting (Real Historical Orders)</h1>
+  <p class="muted">{{ ds_meta.name }} · Source: <a href="{{ ds_meta.source_url }}" target="_blank" rel="noopener noreferrer">{{ ds_meta.source_url }}</a> · License: <strong>{{ ds_meta.license }}</strong></p>
+  <div class="kpi-row mt-3">
+    <div class="kpi-box"><span>Original Records</span><strong>{{ ds_meta.original_records }}</strong></div>
+    <div class="kpi-box"><span>Selected Curated Records</span><strong>{{ ds_meta.selected_records }}</strong></div>
+    <div class="kpi-box"><span>Week Range</span><strong>{{ ds_meta.week_range.0 }} – {{ ds_meta.week_range.1 }}</strong></div>
+    <div class="kpi-box"><span>Data Scope</span><strong>Meal Order Demand</strong><small>Not measured food waste</small></div>
+  </div>
+</section>
+
+<div class="grid-2 mt-4">
+  <section class="card">
+    <h2>Preprocessing</h2>
+    <ul class="clean-list small">{% for s in ds_meta.preprocessing %}<li>{{ s }}</li>{% endfor %}</ul>
+  </section>
+  <section class="card">
+    <h2>Dataset Limitations</h2>
+    <ul class="clean-list small">{% for l in ds_meta.limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+  </section>
+</div>
+
+<section class="card mt-4">
+  <h2>Column Descriptions</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Column</th><th>Description</th></tr></thead>
+      <tbody>{% for col, desc in columns %}<tr><td><code>{{ col }}</code></td><td>{{ desc }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card mt-4">
+  <div class="section-header">
+    <div><h2>Sample Records ({{ result.total }} matching)</h2></div>
+    <form method="get" action="{% url 'dataset' %}" class="filter-row">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search week, meal, cuisine...">
+      <select name="category">
+        <option value="all" {% if category == 'all' %}selected{% endif %}>All Categories</option>
+        {% for c in result.categories %}<option value="{{ c }}" {% if category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Week</th><th>Center</th><th>Meal</th><th>Category</th><th>Cuisine</th><th>Base Price</th><th>Checkout</th><th>Promo</th><th>Orders</th></tr></thead>
+      <tbody>
+        {% for r in result.items %}
+          <tr>
+            <td>{{ r.week }}</td><td>{{ r.center_id }} ({{ r.center_type }})</td><td>{{ r.meal_id }}</td>
+            <td>{{ r.category }}</td><td>{{ r.cuisine }}</td><td>{{ r.base_price }}</td>
+            <td>{{ r.checkout_price }}</td><td>{% if r.emailer_for_promotion or r.homepage_featured %}Yes{% else %}No{% endif %}</td>
+            <td><strong>{{ r.num_orders }}</strong></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="pager">
+    <span>Page {{ result.page }} of {{ result.pages }}</span>
+    <div>
+      {% if result.page > 1 %}<a class="btn btn-xs btn-outline" href="{% url 'dataset' %}?q={{ q }}&category={{ category }}&page={{ result.page|add:'-1' }}">Previous</a>{% endif %}
+      {% if result.page < result.pages %}<a class="btn btn-xs btn-outline" href="{% url 'dataset' %}?q={{ q }}&category={{ category }}&page={{ result.page|add:'1' }}">Next</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

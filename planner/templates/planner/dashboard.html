@@ -1,60 +1,214 @@
-{% load static %}
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FoodWise | Canteen demand planner</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-<link rel="stylesheet" href="{% static 'planner/style.css' %}">
-</head>
-<body>
-<header class="topbar"><div class="shell nav"><a href="{% url 'dashboard' %}" class="brand">Food<span>Wise</span></a><nav><a href="#forecast">Forecast</a><a href="#research">Research</a><a href="#data">Data</a></nav></div></header>
-<main class="shell">
-<section class="hero">
-<div><p class="eyebrow">CANTEEN OPERATIONS</p><h1>Plan smarter.<br>Waste less.</h1><p>Forecast meal demand and evaluate preparation decisions using historical records.</p></div>
-<div class="source"><strong>{{ source }}</strong><br>{{ count }} daily records · through {{ latest_date }}<br><small>Sample metrics do not establish real-world waste reduction.</small></div>
+{% extends "planner/base.html" %}
+{% block content %}
+<section class="hero-card">
+  <div>
+    <span class="kicker">Canteen Operations · Chronological ML Demand Forecasting · Inventory &amp; Waste Analytics</span>
+    <h1>Plan Meal Preparation Smarter. Distinguish Leftover from Confirmed Waste.</h1>
+    <p>
+      Forecast meal demand using chronological ML models trained on <strong>{{ ml_meta.total }}</strong> real-world order records,
+      map recommended meals to recipe ingredients, prevent negative inventory, and track preparation, leftover, and discarded food costs.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary btn-sm" href="{% url 'export_pdf' %}">Download PDF Report</a>
+      <a class="btn btn-outline btn-sm" href="{% url 'export_csv' %}">Download CSV Report</a>
+      <a class="btn btn-outline btn-sm" href="{% url 'sample' %}">Download Sample Import CSV</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="mini-stat"><span>Workspace Mode</span><strong>{% if is_demo %}Isolated Live Demo{% else %}Manager Account{% endif %}</strong><small>Auto-cleanup after 2h inactivity</small></div>
+    <div class="mini-stat"><span>Selected Forecaster</span><strong>{{ ml_meta.winner }}</strong><small>Test MAE: {{ ml_meta.winner_test_mae }} orders (Weeks {{ ml_meta.test_weeks }})</small></div>
+  </div>
 </section>
-<section class="metrics" aria-label="Historical operations">
-<div class="panel stat"><span>Meals prepared</span><strong>{{ prepared }}</strong><small>All recorded days</small></div>
-<div class="panel stat"><span>Surplus meals</span><strong>{{ waste }}</strong><small>Prepared minus served</small></div>
-<div class="panel stat"><span>Surplus rate</span><strong>{{ waste_rate|floatformat:1 }}%</strong><small>Share of prepared meals</small></div>
-<div class="panel stat"><span>Unserved demand</span><strong>{{ shortage }}</strong><small>Recorded unmet requests</small></div>
+
+<section class="kpi-row" aria-label="Operations and Financial KPIs">
+  <div class="kpi-box"><span>Prepared Meals</span><strong>{{ summary.total_prepared }}</strong><small>Total Prep Cost: ₹{{ summary.total_prep_cost|floatformat:2 }}</small></div>
+  <div class="kpi-box"><span>Consumed Meals</span><strong>{{ summary.total_consumed }}</strong><small>{{ summary.record_count }} recorded services</small></div>
+  <div class="kpi-box"><span>Leftover Meals (Prepared − Consumed)</span><strong>{{ summary.total_leftover }} ({{ summary.leftover_pct }}%)</strong><small>Est. Leftover Cost: ₹{{ summary.total_leftover_cost|floatformat:2 }}</small></div>
+  <div class="kpi-box"><span>Confirmed Discarded Food</span><strong>{{ summary.total_discarded }} ({{ summary.discarded_pct }}%)</strong><small>Confirmed Waste Cost: ₹{{ summary.total_discarded_cost|floatformat:2 }}</small></div>
+  <div class="kpi-box"><span>Ingredient Inventory Alerts</span><strong>{{ summary.low_stock_count }} Low / {{ summary.expiring_soon_count }} Expiring</strong><small>Purchases: ₹{{ summary.purchase_expense|floatformat:2 }}</small></div>
 </section>
-<div class="split">
-<section class="panel">
-<h2>Recent demand vs preparation</h2><p class="muted">Last 14 recorded operating days · meals</p>
-<div class="legend"><span class="key demand"></span>Demand <span class="key prepared"></span>Prepared</div>
-<div class="plot" role="img" aria-label="Bar chart showing demand and preparation for the last 14 dates">
-{% for day in chart %}
-<div class="bar-group"><div class="bars"><div class="bar demand" style="height:{{ day.demand|floatformat:2 }}%" title="Demand: {{ day.demand_count }}"></div><div class="bar prepared" style="height:{{ day.prepared|floatformat:2 }}%" title="Prepared: {{ day.prepared_count }}"></div></div><small>{{ day.date }}</small></div>
-{% endfor %}
+
+<div class="grid-2 mt-4">
+  <section class="card">
+    <h2>Intelligent Demand Forecast &amp; Recipe Planner</h2>
+    <p class="muted small">Uses features present in the real Food Demand dataset (category, cuisine, center type, service area, pricing, promotions).</p>
+    <form method="post" action="{% url 'forecast' %}" class="form-grid">
+      {% csrf_token %}
+      {{ forecast_form.as_p }}
+      <div class="span-2">
+        <button type="submit" class="btn btn-primary full-width">Generate Demand Forecast</button>
+      </div>
+    </form>
+
+    {% if forecast_result %}
+      <div class="result-box mt-3" role="status">
+        <h3>Forecast Result ({{ forecast_result.model }})</h3>
+        <p>
+          <strong>Weekly Order Demand:</strong> {{ forecast_result.predicted_orders }} meals
+          (Uncertainty ±{{ forecast_result.uncertainty_mae }} → {{ forecast_result.interval_low }}–{{ forecast_result.interval_high }})
+        </p>
+        <p><strong>Recommended Daily Prep Baseline:</strong> {{ forecast_result.recommended_daily_prep }} meals/day (Discount: {{ forecast_result.discount_pct }}%)</p>
+        <h4 class="mt-2">7-Day Preparation Projection</h4>
+        <div class="seven-day-grid">
+          {% for d in forecast_result.seven_day_projection %}
+            <div class="day-chip"><span>{{ d.day }}</span><strong>{{ d.estimated_meals }}</strong></div>
+          {% endfor %}
+        </div>
+        {% if forecast_result.top_drivers %}
+          <h4 class="mt-2">Explainable Forecast Drivers</h4>
+          <ul class="clean-list small">
+            {% for drv in forecast_result.top_drivers %}
+              <li><code>{{ drv.feature }}</code>: impact {% if drv.impact >= 0 %}+{% endif %}{{ drv.impact }} orders</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if recipe_plan %}
+      <div class="result-box mt-3">
+        <h4>Recipe Ingredient Requirements for {{ recipe_plan.planned_meals }} × {{ recipe_plan.menu_item }}</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ingredient</th><th>Required</th><th>Available</th><th>Shortfall</th><th>Est. Purchase</th></tr></thead>
+            <tbody>
+              {% for item in recipe_plan.items %}
+                <tr>
+                  <td>{{ item.ingredient }}</td>
+                  <td>{{ item.required }} {{ item.unit }}</td>
+                  <td>{{ item.available }} {{ item.unit }}</td>
+                  <td>{% if item.shortfall > 0 %}<strong class="text-danger">{{ item.shortfall }} {{ item.unit }}</strong>{% else %}0{% endif %}</td>
+                  <td>₹{{ item.est_purchase_cost|floatformat:2 }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Prepared vs. Consumed Meals (Recent Services)</h2>
+    <p class="muted small">Leftover = Prepared − Consumed; Confirmed Discarded is tracked separately.</p>
+    <div class="chart-bars">
+      {% for bar in chart %}
+        <div class="bar-col">
+          <div class="bar-pair">
+            <div class="bar bar-prep" style="height:{{ bar.prepared_pct }}%" title="Prepared: {{ bar.prepared }}"></div>
+            <div class="bar bar-cons" style="height:{{ bar.consumed_pct }}%" title="Consumed: {{ bar.consumed }}"></div>
+          </div>
+          <small>{{ bar.label }}</small>
+        </div>
+      {% endfor %}
+    </div>
+
+    <h3 class="mt-4">Log Daily Preparation &amp; Leftover/Waste Record</h3>
+    <form method="post" action="{% url 'add_prep' %}" class="form-grid">
+      {% csrf_token %}
+      {{ prep_form.as_p }}
+      <div class="span-2">
+        <button type="submit" class="btn btn-primary full-width">Save Operational Record</button>
+      </div>
+    </form>
+  </section>
 </div>
-<details><summary>View chart data</summary><table class="table table-sm"><thead><tr><th>Date</th><th>Demand</th><th>Prepared</th></tr></thead><tbody>{% for day in chart %}<tr><td>{{ day.date }}</td><td>{{ day.demand_count }}</td><td>{{ day.prepared_count }}</td></tr>{% endfor %}</tbody></table></details>
+
+<section class="card mt-4">
+  <div class="section-header">
+    <div>
+      <h2>Daily Preparation, Leftover &amp; Waste Ledger</h2>
+      <p class="muted small">Editable operational history with transparent cost &amp; percentage formulas.</p>
+    </div>
+    <form method="get" action="{% url 'dashboard' %}" class="filter-row">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search menu item...">
+      <select name="category">
+        <option value="all" {% if cat_filter == 'all' %}selected{% endif %}>All Categories</option>
+        {% for c in categories %}
+          <option value="{{ c.name }}" {% if cat_filter == c.name %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th><th>Menu Item</th><th>Attendance (Exp/Act)</th><th>Prepared</th><th>Consumed</th>
+          <th>Leftover</th><th>Discarded</th><th>Cost/Meal</th><th>Leftover Cost</th><th>Leftover %</th><th>Edit</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+          <tr>
+            <td>{{ r.record_date|date:"Y-m-d" }}</td>
+            <td><strong>{{ r.menu_item.name }}</strong><br><small class="muted">{{ r.menu_item.category.name }}</small></td>
+            <td>{{ r.expected_attendance }} / {{ r.actual_attendance }}</td>
+            <td>{{ r.prepared_meals }}</td>
+            <td>{{ r.consumed_meals }}</td>
+            <td>{{ r.leftover_meals }}</td>
+            <td>{{ r.discarded_meals }}</td>
+            <td>₹{{ r.cost_per_meal|floatformat:2 }}</td>
+            <td>₹{{ r.leftover_cost|floatformat:2 }}</td>
+            <td>{{ r.leftover_pct|floatformat:1 }}%</td>
+            <td><a class="btn btn-xs btn-outline" href="{% url 'edit_prep' r.id %}">Edit</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="11" class="muted">No operational records match your filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </section>
-<section id="forecast" class="panel">
-<h2>Meal demand forecast</h2><p class="muted">Enter information available before cooking.</p>
-<form method="post" action="{% url 'forecast' %}">{% csrf_token %}
-{{ forecast_form.as_p }}
-<button class="btn btn-success action" type="submit">Generate forecast</button>
-</form>
-{% if forecast_result %}<div class="result" role="status"><span>Estimated demand · {{ forecast_result.date }}</span><strong>{{ forecast_result.quantity }} meals</strong><small>{{ forecast_result.model }} · point estimate, not a guarantee</small></div>{% endif %}
-<p class="muted small mt-3">The estimate is not a food safety decision or a guarantee of demand. Staff can adjust preparation based on local conditions.</p>
-</section>
+
+<div class="grid-2 mt-4">
+  <section class="card">
+    <h2>Ingredient Inventory &amp; Expiry Alerts</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ingredient</th><th>Stock</th><th>Reorder</th><th>Expiry</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for ing in ingredients %}
+            <tr>
+              <td>{{ ing.name }}</td>
+              <td>{{ ing.current_stock }} {{ ing.unit }}</td>
+              <td>{{ ing.reorder_level }} {{ ing.unit }}</td>
+              <td>{{ ing.expiry_date|default:"N/A" }}</td>
+              <td>{% if ing.is_low_stock %}<span class="badge-warn">Low Stock</span>{% else %}<span class="badge-ok">OK</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <h3 class="mt-3">Record Stock Purchase / Consumption / Adjustment</h3>
+    <form method="post" action="{% url 'stock_move' %}" class="form-grid">
+      {% csrf_token %}
+      {{ stock_form.as_p }}
+      <div class="span-2"><button type="submit" class="btn btn-outline full-width">Update Inventory Stock</button></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>CSV Bulk Import &amp; Recent Stock Movements</h2>
+    <form method="post" enctype="multipart/form-data" action="{% url 'upload' %}" class="form-stack">
+      {% csrf_token %}
+      {{ upload_form.as_p }}
+      <button type="submit" class="btn btn-primary btn-sm">Import Operational CSV</button>
+    </form>
+    <h3 class="mt-3">Recent Inventory Movements</h3>
+    <ul class="clean-list small">
+      {% for m in movements %}
+        <li>
+          <strong>{{ m.ingredient.name }}</strong> · {{ m.get_movement_type_display }}
+          ({% if m.quantity_delta >= 0 %}+{% endif %}{{ m.quantity_delta }} {{ m.ingredient.unit }})
+          {% if m.total_cost %}· ₹{{ m.total_cost|floatformat:2 }}{% endif %}
+          <small class="muted">— {{ m.note }}</small>
+        </li>
+      {% empty %}
+        <li class="muted">No stock movements recorded yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
 </div>
-<section id="research" class="panel section">
-<div class="section-head"><div><h2>Research evaluation</h2><p class="muted">Chronological split · {{ report.train }} training / {{ report.validation }} validation / {{ report.test }} test days</p></div><span class="winner">Selected: {{ report.winner }}</span></div>
-<p>Model selection uses validation MAE only. The untouched test period begins on {{ report.test_start }}.</p>
-<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Model</th><th>Validation MAE</th><th>Test MAE</th><th>RMSE</th><th>R²</th><th>Sim. surplus</th><th>Sim. shortage</th></tr></thead><tbody>
-{% for row in report.results %}<tr {% if row.name == report.winner %}class="selected"{% endif %}><th>{{ row.name }}</th><td>{{ row.validation_mae }}</td><td>{{ row.mae }}</td><td>{{ row.rmse }}</td><td>{{ row.r2|default_if_none:"N/A" }}</td><td>{{ row.surplus }}</td><td>{{ row.shortage }}</td></tr>{% endfor %}
-</tbody></table></div>
-<p class="muted small">Lower MAE/RMSE is better; R² may be negative. Simulations use rounded predictions as preparation quantities. Recorded preparation over the same test dates: {{ report.historical.surplus }} surplus and {{ report.historical.shortage }} unmet meals. Counterfactual quantities are not observed operational outcomes.</p>
-</section>
-<section id="data" class="panel section"><div class="section-head"><div><h2>Manage historical data</h2><p class="muted">Upload 60–1,500 unique daily records. UTF-8 CSV up to 1 MB. Use aggregate counts only; do not upload personal data.</p></div><a class="btn btn-outline-success" href="{% url 'sample' %}">Download sample CSV</a></div>
-<form method="post" enctype="multipart/form-data" action="{% url 'upload' %}">{% csrf_token %}{{ upload_form.as_p }}<button class="btn btn-success action">Validate &amp; analyze CSV</button></form>
-<form method="post" action="{% url 'reset' %}" class="mt-3">{% csrf_token %}<button class="btn btn-outline-secondary">Restore synthetic demo</button></form>
-<p class="muted small mt-3">Uploads are isolated in your browser's server-side session for up to 24 hours. The demo CSV is synthetic; uploaded records are not independently verified.</p>
-</section>
-<footer>FoodWise · Research prototype · Developer: Akshay Gupta</footer>
-</main>
-</body></html>
+{% endblock %}

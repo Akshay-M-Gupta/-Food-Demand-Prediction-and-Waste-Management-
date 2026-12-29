@@ -1,0 +1,83 @@
+{
+  "dataset": {
+    "name": "Food Demand Forecasting (Meal Delivery Historical Orders)",
+    "source_url": "https://www.kaggle.com/datasets/ankitbansal06/food-demand-forecasting",
+    "license": "Open Database License (ODbL)",
+    "original_records": 456548,
+    "selected_records": 2030,
+    "selected_series": 14,
+    "week_range": [
+      1,
+      145
+    ],
+    "preprocessing": [
+      "Merged weekly order history (train.csv) with meal metadata (meal_info.csv) and fulfillment center metadata (fulfilment_center_info.csv).",
+      "Validated positive prices and non-negative order quantities across 145 consecutive weeks.",
+      "Selected 14 complete 145-week (center_id, meal_id) series across varied volume tiers (2,030 chronological records) to support leakage-free time-ordered train/validation/test evaluation."
+    ],
+    "limitations": [
+      "Represents historical meal delivery order demand (num_orders), NOT measured kitchen plate waste or canteen leftover weight.",
+      "Lacks explicit public holiday flags, weather, or ingredient expiry measurements; therefore the ML forecaster does not claim holiday-trained features.",
+      "Canteen leftover/waste/inventory tracking uses a separate demonstration operations database."
+    ]
+  },
+  "evaluation": {
+    "total": 2030,
+    "train": 1218,
+    "validation": 406,
+    "test": 406,
+    "train_weeks": "1\u201387",
+    "val_weeks": "88\u2013116",
+    "test_weeks": "117\u2013145",
+    "winner": "Gradient boosting",
+    "winner_test_mae": 133.1,
+    "results": [
+      {
+        "name": "Historical mean baseline",
+        "validation_mae": 389.5,
+        "mae": 421.53,
+        "rmse": 676.22,
+        "r2": -0.0
+      },
+      {
+        "name": "Linear regression",
+        "validation_mae": 310.67,
+        "mae": 303.21,
+        "rmse": 425.52,
+        "r2": 0.604
+      },
+      {
+        "name": "Random forest",
+        "validation_mae": 170.06,
+        "mae": 131.95,
+        "rmse": 226.53,
+        "r2": 0.888
+      },
+      {
+        "name": "Gradient boosting",
+        "validation_mae": 147.29,
+        "mae": 133.1,
+        "rmse": 215.78,
+        "r2": 0.898
+      }
+    ],
+    "categories": [
+      "Beverages",
+      "Pizza",
+      "Rice Bowl",
+      "Sandwich",
+      "Starters"
+    ],
+    "cuisines": [
+      "Continental",
+      "Indian",
+      "Italian",
+      "Thai"
+    ],
+    "center_types": [
+      "TYPE_A",
+      "TYPE_B",
+      "TYPE_C"
+    ]
+  }
+}

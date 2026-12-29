@@ -1,0 +1,73 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}FoodWise | Food Demand Forecasting &amp; Waste Management{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'planner/style.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell nav-row">
+      <a class="brand" href="{% url 'dashboard' %}">
+        <span class="brand-leaf" aria-hidden="true">FW</span>
+        <span>FoodWise</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="{% url 'dashboard' %}">Operations &amp; Forecast</a>
+        <a href="{% url 'dataset' %}">Dataset Explorer</a>
+        <a href="{% url 'methodology' %}">How It Works &amp; API</a>
+        {% if request.user.is_authenticated %}
+          <span class="small muted">Manager: <strong>{{ request.user.username }}</strong></span>
+          <form method="post" action="{% url 'logout' %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-xs btn-outline">Sign Out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}">Manager Login</a>
+        {% endif %}
+      </nav>
+      <div class="nav-actions">
+        <form method="post" action="{% url 'demo_start' %}" class="inline-form">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary btn-sm">Try Live Demo</button>
+        </form>
+        <form method="post" action="{% url 'reset' %}" class="inline-form">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-warning btn-sm">Reset Demo</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell main-content">
+    <div class="info-banner" role="note">
+      <strong>Research-Based Functional MVP:</strong>
+      Demand forecasting is trained on <strong>{{ ds_meta.selected_records|default:"2,030" }}</strong> real-world historical meal orders (ODbL).
+      Canteen preparation, leftover, confirmed discarded food, and ingredient inventory are tracked in an isolated demonstration database.
+    </div>
+
+    {% if messages %}
+      <div class="flash-stack" aria-live="polite">
+        {% for msg in messages %}
+          <div class="flash flash-{{ msg.tags|default:'info' }}">{{ msg }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div><strong>FoodWise</strong> · Research-Based Functional MVP · Developer: Akshay Gupta</div>
+      <div class="footer-links">
+        <a href="{% url 'dataset' %}">Food Demand Dataset (ODbL)</a>
+        <a href="{% url 'methodology' %}#api-docs">API Docs</a>
+        <a href="https://github.com/Akshay-M-Gupta/-Food-Demand-Prediction-and-Waste-Management-" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

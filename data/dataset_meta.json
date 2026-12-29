@@ -1,0 +1,22 @@
+{
+  "name": "Food Demand Forecasting (Meal Delivery Historical Orders)",
+  "source_url": "https://www.kaggle.com/datasets/ankitbansal06/food-demand-forecasting",
+  "license": "Open Database License (ODbL)",
+  "original_records": 456548,
+  "selected_records": 2030,
+  "selected_series": 14,
+  "week_range": [
+    1,
+    145
+  ],
+  "preprocessing": [
+    "Merged weekly order history (train.csv) with meal metadata (meal_info.csv) and fulfillment center metadata (fulfilment_center_info.csv).",
+    "Validated positive prices and non-negative order quantities across 145 consecutive weeks.",
+    "Selected 14 complete 145-week (center_id, meal_id) series across varied volume tiers (2,030 chronological records) to support leakage-free time-ordered train/validation/test evaluation."
+  ],
+  "limitations": [
+    "Represents historical meal delivery order demand (num_orders), NOT measured kitchen plate waste or canteen leftover weight.",
+    "Lacks explicit public holiday flags, weather, or ingredient expiry measurements; therefore the ML forecaster does not claim holiday-trained features.",
+    "Canteen leftover/waste/inventory tracking uses a separate demonstration operations database."
+  ]
+}

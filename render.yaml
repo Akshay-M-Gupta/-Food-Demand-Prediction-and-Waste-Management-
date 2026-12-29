@@ -5,6 +5,7 @@ services:
     plan: free
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
     startCommand: python manage.py migrate --noinput && gunicorn foodwise.wsgi:application --workers 1 --threads 2 --timeout 60
+    healthCheckPath: /health/
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.16

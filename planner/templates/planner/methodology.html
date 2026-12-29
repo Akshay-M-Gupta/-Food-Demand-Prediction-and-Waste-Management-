@@ -1,0 +1,64 @@
+{% extends "planner/base.html" %}
+{% block title %}How It Works, Model Comparison &amp; API Docs | FoodWise{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>How FoodWise Works &amp; Chronological Forecasting Pipeline</h1>
+  <div class="arch-flow mt-3">
+    <div class="flow-node"><strong>1. Canteen Ops &amp; CSV</strong><br><small>Prep, Attendance, Inventory, Recipes</small></div>
+    <span class="flow-arrow" aria-hidden="true">→</span>
+    <div class="flow-node"><strong>2. Django Transactions</strong><br><small>Atomic Stock Guard &amp; Waste Ledger</small></div>
+    <span class="flow-arrow" aria-hidden="true">→</span>
+    <div class="flow-node"><strong>3. Chronological ML</strong><br><small>Weeks {{ ml_meta.train_weeks }} / {{ ml_meta.val_weeks }} / {{ ml_meta.test_weeks }}</small></div>
+    <span class="flow-arrow" aria-hidden="true">→</span>
+    <div class="flow-node"><strong>4. Recipe &amp; Reports</strong><br><small>Ingredient Plan + PDF/CSV Export</small></div>
+  </div>
+</section>
+
+<section class="card mt-4">
+  <h2>Chronological Model Comparison ({{ ml_meta.total }} Real Records)</h2>
+  <p class="muted">Train: {{ ml_meta.train }} (Weeks {{ ml_meta.train_weeks }}) · Validation: {{ ml_meta.validation }} (Weeks {{ ml_meta.val_weeks }}) · Untouched Test: {{ ml_meta.test }} (Weeks {{ ml_meta.test_weeks }}).</p>
+  <p><strong>Selected Model:</strong> {{ ml_meta.winner }} (lowest validation MAE, non-negative predictions enforced).</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Model</th><th>Validation MAE</th><th>Test MAE</th><th>Test RMSE</th><th>Test R²</th></tr></thead>
+      <tbody>
+        {% for row in ml_meta.results %}
+          <tr {% if row.name == ml_meta.winner %}class="row-selected"{% endif %}>
+            <td><strong>{{ row.name }}</strong></td>
+            <td>{{ row.validation_mae }}</td>
+            <td>{{ row.mae }}</td>
+            <td>{{ row.rmse }}</td>
+            <td>{{ row.r2|default_if_none:"N/A" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="api-docs" class="card mt-4">
+  <h2>REST API Documentation</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/health/</code></td><td>Service status JSON</td></tr>
+        <tr><td>GET</td><td><code>/api/v1/models</code></td><td>Dataset metadata &amp; chronological ML evaluation metrics</td></tr>
+        <tr><td>POST</td><td><code>/api/v1/forecast</code></td><td>JSON scenario demand forecast + 7-day projection + XAI drivers</td></tr>
+        <tr><td>GET</td><td><code>/export.csv</code></td><td>Export operational ledger CSV</td></tr>
+        <tr><td>GET</td><td><code>/report.pdf</code></td><td>Download PDF operational &amp; leftover/waste report</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card mt-4">
+  <h2>About This Project</h2>
+  <ul class="clean-list small">
+    <li><strong>Purpose:</strong> Canteen meal demand forecasting, ingredient planning, and leftover vs. confirmed waste analytics.</li>
+    <li><strong>Development Level:</strong> Research-Based Functional MVP.</li>
+    <li><strong>Dataset:</strong> {{ ds_meta.name }} ({{ ds_meta.selected_records }} curated records from {{ ds_meta.original_records }}, {{ ds_meta.license }}).</li>
+    <li><strong>Developer:</strong> Akshay Gupta (<a href="https://github.com/Akshay-M-Gupta/-Food-Demand-Prediction-and-Waste-Management-" target="_blank" rel="noopener noreferrer">GitHub Repository</a>)</li>
+  </ul>
+</section>
+{% endblock %}
