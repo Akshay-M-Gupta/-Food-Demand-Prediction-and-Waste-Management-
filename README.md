@@ -53,6 +53,13 @@ python manage.py collectstatic --noinput
 
 ---
 
+## Live Screenshots
+![FoodWise Operations Dashboard](docs/screenshots/01-dashboard.png)
+![FoodWise Demand Forecast & Recipe Plan](docs/screenshots/02-forecast.png)
+![FoodWise Mobile View](docs/screenshots/03-mobile.png)
+
+---
+
 ## Limitations
 - ML model forecasts order volume (`num_orders`) from delivery center/meal metadata rather than campus-specific weather or exam schedules.
 - Demonstration canteen inventory and prep logs are isolated fictional operational records.
