@@ -25,6 +25,9 @@ class MenuItem(models.Model):
         unique_together = [("session_key", "name")]
         ordering = ["name"]
 
+    def __str__(self) -> str:
+        return f"{self.name} (₹{self.cost_per_meal:.0f})"
+
 
 class Ingredient(models.Model):
     session_key = models.CharField(max_length=64, db_index=True)
@@ -45,6 +48,9 @@ class Ingredient(models.Model):
     @property
     def is_low_stock(self) -> bool:
         return self.current_stock <= self.reorder_level
+
+    def __str__(self) -> str:
+        return f"{self.name} ({self.current_stock} {self.unit})"
 
 
 class RecipeItem(models.Model):
